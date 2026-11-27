@@ -2,6 +2,26 @@
 
 Node.js/Express server for the Job Portal application with MySQL database.
 
+## Fast demo deployment (Netlify, no database)
+
+The `frontend/` directory is a self-contained static demo. It loads sample jobs from JavaScript and saves demo accounts and applications in each visitor's browser; the backend and MySQL are not used by this deployment.
+
+1. Open [Netlify Drop](https://app.netlify.com/drop).
+2. Drag the `frontend/` folder from this project into the page. Its `index.html` must be at the root of the uploaded folder.
+3. Open the Netlify URL when the upload finishes. No build command, environment variables, or database setup is needed.
+
+Demo sign-ins:
+
+| Demo user ID | Email | Password |
+| --- | --- | --- |
+| `demo-user-001` (Aarav Sharma) | `aarav.sharma@freshhire.test` | `FreshHire@Aarav2026` |
+| `demo-user-002` (Priya Nair) | `priya.nair@freshhire.test` | `FreshHire@Priya2026` |
+| `demo-user-003` (Rohan Mehta) | `rohan.mehta@freshhire.test` | `FreshHire@Rohan2026` |
+
+This is a public sample account, not a secure credential. Static-site source is visible to visitors. Applications and registered demo accounts (including their passwords) are stored only in the current browser and will not sync to another device. Resume files are not uploaded; only the selected filename is recorded. Do not enter real personal information or reuse a real password.
+
+The backend and MySQL setup below are retained for local/server deployment; they are not part of the Netlify static demo.
+
 ## Setup Instructions
 
 ### Prerequisites
@@ -136,7 +156,7 @@ src/
 
 ## Frontend Integration
 
-The Express server serves the static frontend from `frontend/`. The frontend calls the API on the same origin, so the deployed site and API use the same public URL.
+The Express server can serve the frontend for backend development. The Netlify demo described above is static-only and uses neither this server nor the API.
 
 For local development, set `PORT` in `.env`, then open the frontend through the backend server.
 

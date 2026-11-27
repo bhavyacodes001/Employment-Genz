@@ -3,9 +3,111 @@
    API Base: same origin
    ============================================================ */
 
-const API = window.location.protocol.startsWith('http')
-  ? `${window.location.origin}/api`
-  : 'http://localhost:3001/api';
+const API = '/api';
+
+async function demoFetch(endpoint, options = {}) {
+  const path = new URL(endpoint, 'https://freshhire.invalid').pathname.replace(/^\/api(?=\/|$)/, '') || '/';
+  const method = (options.method || 'GET').toUpperCase();
+  const payload = options.body ? JSON.parse(options.body) : {};
+  const response = (body, status = 200) => ({
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  });
+  const newId = prefix => `${prefix}-${window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
+  const publicUser = account => ({
+    id: account.id,
+    name: account.name,
+    email: account.email,
+    phone: account.phone || '',
+    qualification: account.qualification || '',
+    city: account.city || '',
+  });
+  const getAccounts = () => JSON.parse(localStorage.getItem('freshhire_demo_accounts') || '[]');
+  const getApplications = () => JSON.parse(localStorage.getItem('freshhire_demo_applications') || '[]');
+
+  if (method === 'GET' && path === '/jobs') {
+    return response({ jobs: window.FRESHHIRE_DEMO_JOBS });
+  }
+
+  if (method === 'GET' && path.startsWith('/jobs/')) {
+    const jobId = decodeURIComponent(path.slice('/jobs/'.length));
+    const job = window.FRESHHIRE_DEMO_JOBS.find(item => item.id === jobId);
+    return job ? response({ job }) : response({ error: 'Job not found' }, 404);
+  }
+
+  if (method === 'POST' && path === '/auth/login') {
+    const email = String(payload.email || '').trim().toLowerCase();
+    const accounts = [...window.FRESHHIRE_DEMO_ACCOUNTS, ...getAccounts()];
+    const account = accounts.find(item =>
+      item.email.toLowerCase() === email && item.password === payload.password
+    );
+    if (!account) return response({ error: 'Invalid email or password' }, 401);
+    return response({ user: publicUser(account), token: newId('demo-session') });
+  }
+
+  if (method === 'POST' && path === '/auth/register') {
+    const email = String(payload.email || '').trim().toLowerCase();
+    const accounts = getAccounts();
+    if (!payload.name || !email || !payload.password) {
+      return response({ error: 'Name, email, and password are required' }, 400);
+    }
+    const demoEmails = window.FRESHHIRE_DEMO_ACCOUNTS.map(item => item.email);
+    if (demoEmails.includes(email) || accounts.some(item => item.email.toLowerCase() === email)) {
+      return response({ error: 'An account with this email already exists' }, 409);
+    }
+    const account = {
+      id: newId('demo-user'),
+      name: String(payload.name).trim(),
+      email,
+      password: payload.password,
+      phone: payload.phone || '',
+      qualification: payload.qualification || '',
+      city: payload.city || '',
+    };
+    accounts.push(account);
+    localStorage.setItem('freshhire_demo_accounts', JSON.stringify(accounts));
+    return response({ user: publicUser(account), token: newId('demo-session') });
+  }
+
+  if (method === 'POST' && path === '/auth/logout') {
+    return response({ message: 'Signed out' });
+  }
+
+  if (method === 'GET' && path === '/applications') {
+    if (!state.user) return response({ error: 'Please sign in to view applications' }, 401);
+    const applications = getApplications().filter(item => item.user_id === state.user.id);
+    return response({ applications });
+  }
+
+  if (method === 'POST' && path === '/applications/apply') {
+    if (!state.user) return response({ error: 'Please sign in to apply' }, 401);
+    const job = window.FRESHHIRE_DEMO_JOBS.find(item => item.id === payload.jobId);
+    if (!job) return response({ error: 'Job not found' }, 404);
+    const applications = getApplications();
+    if (applications.some(item => item.user_id === state.user.id && item.job_id === job.id)) {
+      return response({ error: 'You have already applied for this job' }, 409);
+    }
+    const application = {
+      id: newId('demo-application'),
+      user_id: state.user.id,
+      job_id: job.id,
+      job_title: job.title,
+      company: job.company,
+      location: job.location,
+      cgpa: payload.cgpa || null,
+      other_qualifications: payload.otherQualifications || null,
+      resume_filename: payload.resumeFilename || null,
+      applied_date: new Date().toISOString(),
+      status: 'pending',
+    };
+    applications.push(application);
+    localStorage.setItem('freshhire_demo_applications', JSON.stringify(applications));
+    return response({ application });
+  }
+
+  return response({ error: 'Demo API route not found' }, 404);
+}
 
 /* ─── State ─────────────────────────────────────────────── */
 let state = {
@@ -98,7 +200,7 @@ async function handleLogin(e) {
   btn.innerHTML = '<div class="spinner" style="width:18px;height:18px;border-width:2px;"></div> Signing in...';
 
   try {
-    const res = await fetch(`${API}/auth/login`, {
+    const res = await demoFetch(`${API}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
@@ -139,7 +241,7 @@ async function handleRegister(e) {
   btn.innerHTML = '<div class="spinner" style="width:18px;height:18px;border-width:2px;"></div> Creating account...';
 
   try {
-    const res = await fetch(`${API}/auth/register`, {
+    const res = await demoFetch(`${API}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, password, phone, qualification, city })
@@ -166,7 +268,7 @@ async function handleRegister(e) {
 async function logout() {
   try {
     if (state.token) {
-      await fetch(`${API}/auth/logout`, {
+      await demoFetch(`${API}/auth/logout`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${state.token}` }
       });
@@ -184,7 +286,7 @@ async function logout() {
 async function loadFeaturedJobs() {
   const el = document.getElementById('featured-jobs');
   try {
-    const res  = await fetch(`${API}/jobs`);
+    const res  = await demoFetch(`${API}/jobs`);
     const jobs = await res.json();
     state.jobs = Array.isArray(jobs) ? jobs : jobs.jobs || [];
     const featured = state.jobs.slice(0, 6);
@@ -218,7 +320,7 @@ async function loadJobs() {
   countEl.textContent = 'Loading jobs...';
 
   try {
-    const res  = await fetch(`${API}/jobs`);
+    const res  = await demoFetch(`${API}/jobs`);
     let   jobs = await res.json();
     const allJobs = Array.isArray(jobs) ? jobs : (jobs.jobs || []);
     state.jobs = allJobs;
@@ -243,7 +345,7 @@ async function loadJobs() {
       const q = searchVal.toLowerCase();
       jobs = jobs.filter(j => `${j.title} ${j.company} ${j.description} ${j.category} ${j.location}`.toLowerCase().includes(q));
     }
-    
+
     // Type filtering (Dropdown takes precedence if selected, otherwise checkboxes)
     if (typeFilter) {
       jobs = jobs.filter(j => j.type === typeFilter);
@@ -341,7 +443,7 @@ async function openJobModal(jobId) {
   document.body.style.overflow = 'hidden';
 
   try {
-    const res = await fetch(`${API}/jobs/${jobId}`);
+    const res = await demoFetch(`${API}/jobs/${jobId}`);
     const data = await res.json();
     const listedJob = state.jobs.find(item => item.id === jobId);
     const job = { ...listedJob, ...(data.job || data) };
@@ -467,18 +569,9 @@ async function submitApplication(e) {
       otherQualifications: quals || null
     };
 
-    if (resume) {
-      const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(resume);
-      });
-      payload.resumeFileBase64 = base64;
-      payload.resumeFilename = resume.name;
-    }
+    if (resume) payload.resumeFilename = resume.name;
 
-    const res = await fetch(`${API}/applications/apply`, {
+    const res = await demoFetch(`${API}/applications/apply`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -507,7 +600,7 @@ async function loadApplications() {
   el.innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
 
   try {
-    const res  = await fetch(`${API}/applications`, { headers: { Authorization: `Bearer ${state.token}` } });
+    const res  = await demoFetch(`${API}/applications`, { headers: { Authorization: `Bearer ${state.token}` } });
     const data = await res.json();
     state.applications = Array.isArray(data) ? data : (data.applications || []);
     renderApplications();
@@ -567,7 +660,7 @@ async function loadProfile() {
       <div>
         <h2 class="heading-1">${escHtml(state.user.name)}</h2>
         <p class="text-muted" style="font-size:0.9rem;">${escHtml(state.user.email)}</p>
-        <div class="badge badge-green" style="margin-top:0.5rem;">✅ Verified Account</div>
+        <div class="badge badge-green" style="margin-top:0.5rem;">Demo account</div>
       </div>
     </div>
 
