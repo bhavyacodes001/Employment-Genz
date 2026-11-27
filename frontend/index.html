@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshHire — Launch Your Career Journey</title>
+  <meta name="description"
+    content="FreshHire is India's premier job portal for freshers. Discover thousands of entry-level opportunities, apply with ease, and kickstart your career today." />
+  <link rel="stylesheet" href="styles/main.css" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+</head>
+
+<body>
+
+  <!-- ─── TOAST CONTAINER ───────────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <!-- ─── NAVBAR ────────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="navbar-brand" onclick="showPage('home')">
+        <span class="brand-dot"></span>
+        <span class="brand-fresh">Fresh</span><span class="brand-hire">Hire</span>
+      </a>
+
+      <div class="navbar-links" id="nav-links">
+        <a class="nav-link active" onclick="showPage('home')" id="nav-home">Home</a>
+        <a class="nav-link" onclick="showPage('jobs')" id="nav-jobs">Browse Jobs</a>
+        <a class="nav-link" onclick="requireAuth(() => showPage('applications'))" id="nav-apps">My Applications</a>
+        <a class="nav-link" onclick="requireAuth(() => showPage('profile'))" id="nav-profile">Profile</a>
+      </div>
+
+      <div class="navbar-actions" id="nav-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-login" onclick="showPage('login')">Sign In</button>
+        <button class="btn btn-primary btn-sm" id="btn-register" onclick="showPage('register')">Get Started</button>
+        <button class="btn btn-ghost btn-sm" id="btn-logout" style="display:none" onclick="logout()">Sign Out</button>
+        <span id="nav-user-name"
+          style="display:none; font-size:0.85rem; color:var(--clr-text-muted); font-weight:500;"></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════════════════════════ -->
+  <div id="page-home" class="page active">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-glow hero-glow-1"></div>
+      <div class="hero-glow hero-glow-2"></div>
+      <div class="container hero-content">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-eyebrow animate-fade-up">
+              <span class="hero-eyebrow-dot"></span>
+              #1 Job Portal for Freshers in India
+            </div>
+            <h1 class="display-1 hero-title animate-fade-up delay-1">
+              Launch Your<br /><span class="text-gradient">Dream Career</span><br />Today
+            </h1>
+            <p class="hero-subtitle animate-fade-up delay-2">
+              Connect with top companies actively hiring freshers. Upload your resume, browse curated opportunities, and
+              start your professional journey with confidence.
+            </p>
+            <div class="hero-actions animate-fade-up delay-3">
+              <button class="btn btn-primary btn-lg" onclick="showPage('jobs')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.35-4.35" />
+                </svg>
+                Browse Jobs
+              </button>
+              <button class="btn btn-ghost btn-lg" onclick="showPage('register')">
+                Create Free Profile →
+              </button>
+            </div>
+            <div class="hero-stats animate-fade-up delay-4">
+              <div>
+                <div class="hero-stat-num">2,400+</div>
+                <div class="hero-stat-label">Active Jobs</div>
+              </div>
+              <div>
+                <div class="hero-stat-num">850+</div>
+                <div class="hero-stat-label">Companies</div>
+              </div>
+              <div>
+                <div class="hero-stat-num">50K+</div>
+                <div class="hero-stat-label">Freshers Placed</div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-image animate-float">
+            <img src="assets/hero.jpg" alt="Kickstart your career with FreshHire" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search Strip -->
+    <section style="padding: 2rem 0; background: var(--clr-bg-2); border-bottom: 1px solid var(--clr-border);">
+      <div class="container" style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <div class="search-bar" style="flex:1; min-width:280px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            style="color:var(--clr-text-muted); flex-shrink:0;">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          <input id="hero-search" type="text" placeholder="Search jobs, companies, skills..." />
+        </div>
+        <button class="btn btn-primary" onclick="searchJobs()">Search Jobs</button>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section" style="background: var(--clr-bg);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Explore by Domain</span>
+          <h2 class="display-2 section-title">Find Jobs by <span class="text-gradient">Category</span></h2>
+          <p class="section-subtitle">Browse opportunities across the hottest tech and business domains.</p>
+        </div>
+        <div class="category-pills">
+          <span class="category-pill active" onclick="filterByCategory('')">All</span>
+          <span class="category-pill" onclick="filterByCategory('Engineering')">⚙️ Engineering</span>
+          <span class="category-pill" onclick="filterByCategory('Development')">💻 Development</span>
+          <span class="category-pill" onclick="filterByCategory('Analytics')">📊 Analytics</span>
+          <span class="category-pill" onclick="filterByCategory('Design')">🎨 Design</span>
+          <span class="category-pill" onclick="filterByCategory('Marketing')">📢 Marketing</span>
+          <span class="category-pill" onclick="filterByCategory('Finance')">💰 Finance</span>
+          <span class="category-pill" onclick="filterByCategory('Remote')">🌐 Remote</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Jobs -->
+    <section class="section" style="background: var(--clr-bg-2);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Just Posted</span>
+          <h2 class="display-2 section-title">Featured <span class="text-gradient">Opportunities</span></h2>
+        </div>
+        <div class="grid-3" id="featured-jobs">
+          <div class="loading-overlay" style="grid-column: 1/-1;">
+            <div class="spinner"></div>
+          </div>
+        </div>
+        <div style="text-align:center; margin-top: 2.5rem;">
+          <button class="btn btn-secondary btn-lg" onclick="showPage('jobs')">View All Jobs →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why FreshHire -->
+    <section class="section" style="background: var(--clr-bg);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Why Choose Us</span>
+          <h2 class="display-2 section-title">Built for <span class="text-gradient">Freshers</span></h2>
+          <p class="section-subtitle">We understand the challenges of starting your career. FreshHire is designed just
+            for you.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="feature-icon">🎯</div>
+            <h3 class="heading-1" style="margin-bottom:0.75rem;">Curated for Freshers</h3>
+            <p class="text-muted" style="font-size:0.9rem; line-height:1.7;">Every job listing is specifically targeted
+              at entry-level candidates. No experience required — just your degree and ambition.</p>
+          </div>
+          <div class="card">
+            <div class="feature-icon">⚡</div>
+            <h3 class="heading-1" style="margin-bottom:0.75rem;">One-Click Apply</h3>
+            <p class="text-muted" style="font-size:0.9rem; line-height:1.7;">Upload your resume once and apply to
+              hundreds of jobs with a single click. Your profile does the talking.</p>
+          </div>
+          <div class="card">
+            <div class="feature-icon">📱</div>
+            <h3 class="heading-1" style="margin-bottom:0.75rem;">Real-time Tracking</h3>
+            <p class="text-muted" style="font-size:0.9rem; line-height:1.7;">Track every application status in real
+              time. Know exactly where you stand — pending, shortlisted, or hired.</p>
+          </div>
+          <div class="card">
+            <div class="feature-icon">🏢</div>
+            <h3 class="heading-1" style="margin-bottom:0.75rem;">Top Companies</h3>
+            <p class="text-muted" style="font-size:0.9rem; line-height:1.7;">Connect directly with HR teams from leading
+              startups and Fortune 500 companies. No middlemen.</p>
+          </div>
+          <div class="card">
+            <div class="feature-icon">🎓</div>
+            <h3 class="heading-1" style="margin-bottom:0.75rem;">Qualification Match</h3>
+            <p class="text-muted" style="font-size:0.9rem; line-height:1.7;">Our smart matching shows you only jobs that
+              align with your degree, keeping your feed relevant and noise-free.</p>
+          </div>
+          <div class="card">
+            <div class="feature-icon">🔒</div>
+            <h3 class="heading-1" style="margin-bottom:0.75rem;">Privacy First</h3>
+            <p class="text-muted" style="font-size:0.9rem; line-height:1.7;">Your data is encrypted and never sold. Only
+              employers you apply to can see your profile and resume.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section"
+      style="background: linear-gradient(135deg, rgba(79,140,255,0.08) 0%, rgba(168,85,247,0.08) 100%); border-top: 1px solid var(--clr-border); border-bottom: 1px solid var(--clr-border);">
+      <div class="container" style="text-align:center;">
+        <h2 class="display-2" style="margin-bottom:1rem;">Ready to find your<br /><span class="text-gradient">first
+            job?</span></h2>
+        <p class="text-muted" style="max-width:500px; margin: 0 auto 2rem; font-size:1.05rem;">Join 50,000+ freshers who
+          launched their careers with FreshHire. It's free, fast, and built for you.</p>
+        <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-lg" onclick="showPage('register')">Create Free Account</button>
+          <button class="btn btn-ghost btn-lg" onclick="showPage('jobs')">Browse Jobs First</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand"><span class="brand-fresh">Fresh</span><span class="brand-hire"
+                style="background:var(--grad-brand);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Hire</span>
+            </div>
+            <p class="footer-desc">India's most trusted job platform for freshers and recent graduates. We bridge the
+              gap between ambition and opportunity.</p>
+          </div>
+          <div>
+            <h4 class="footer-heading">Platform</h4>
+            <div class="footer-links">
+              <a class="footer-link" onclick="showPage('jobs')">Browse Jobs</a>
+              <a class="footer-link" onclick="showPage('register')">Create Profile</a>
+              <a class="footer-link">Companies</a>
+              <a class="footer-link">Career Blog</a>
+            </div>
+          </div>
+          <div>
+            <h4 class="footer-heading">Support</h4>
+            <div class="footer-links">
+              <a class="footer-link">Help Center</a>
+              <a class="footer-link">Contact Us</a>
+              <a class="footer-link">Privacy Policy</a>
+              <a class="footer-link">Terms of Use</a>
+            </div>
+          </div>
+          <div>
+            <h4 class="footer-heading">Categories</h4>
+            <div class="footer-links">
+              <a class="footer-link">Engineering</a>
+              <a class="footer-link">Development</a>
+              <a class="footer-link">Analytics</a>
+              <a class="footer-link">Design</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p class="footer-copy">© 2026 FreshHire. All rights reserved.</p>
+          <p class="footer-copy">Made with ❤️ for Indian Freshers</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+     PAGE: LOGIN
+══════════════════════════════════════════════════════════ -->
+  <div id="page-login" class="page">
+    <div class="auth-page">
+      <div class="auth-glow auth-glow-1"></div>
+      <div class="auth-glow auth-glow-2"></div>
+
+      <div class="auth-card card">
+        <div class="auth-logo">
+          <div class="navbar-brand" style="justify-content:center; font-size:1.8rem;">
+            <span class="brand-dot" style="width:10px;height:10px;"></span>
+            <span class="brand-fresh">Fresh</span><span class="brand-hire">Hire</span>
+          </div>
+        </div>
+
+        <h2 class="heading-1 auth-title">Welcome back 👋</h2>
+        <p class="auth-subtitle">Sign in to your account to continue your job search.</p>
+
+        <form class="auth-form" id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email address</label>
+            <input class="form-input" type="email" id="login-email" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <div style="position:relative;">
+              <input class="form-input" type="password" id="login-password" placeholder="••••••••" required
+                style="padding-right:2.5rem;" />
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)"
+                style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;color:var(--clr-text-muted);font-size:1rem;cursor:pointer;border:none;">👁</button>
+            </div>
+          </div>
+          <div style="text-align:right; margin-top:-0.5rem;">
+            <a class="auth-link" style="font-size:0.85rem;">Forgot password?</a>
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" type="submit" id="login-btn">
+            Sign In
+          </button>
+        </form>
+
+        <div class="auth-divider" style="margin:1.5rem 0;">or</div>
+
+        <p style="text-align:center; font-size:0.9rem; color:var(--clr-text-muted);">
+          Don't have an account?
+          <a class="auth-link" onclick="showPage('register')">Create one free →</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+     PAGE: REGISTER
+══════════════════════════════════════════════════════════ -->
+  <div id="page-register" class="page">
+    <div class="auth-page">
+      <div class="auth-glow auth-glow-1"></div>
+      <div class="auth-glow auth-glow-2"></div>
+
+      <div class="auth-card card" style="max-width:560px;">
+        <div class="auth-logo">
+          <div class="navbar-brand" style="justify-content:center; font-size:1.8rem;">
+            <span class="brand-dot" style="width:10px;height:10px;"></span>
+            <span class="brand-fresh">Fresh</span><span class="brand-hire">Hire</span>
+          </div>
+        </div>
+
+        <h2 class="heading-1 auth-title">Join FreshHire 🚀</h2>
+        <p class="auth-subtitle">Create your profile and start applying to your dream jobs.</p>
+
+        <form class="auth-form" id="register-form" onsubmit="handleRegister(event)">
+          <div class="grid-2" style="gap:1rem;">
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Full Name</label>
+              <input class="form-input" type="text" id="reg-name" placeholder="Rahul Sharma" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-phone">Phone Number</label>
+              <input class="form-input" type="tel" id="reg-phone" placeholder="9876543210" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email Address</label>
+            <input class="form-input" type="email" id="reg-email" placeholder="rahul@example.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-qualification">Highest Qualification</label>
+            <input class="form-input" type="text" id="reg-qualification"
+              placeholder="e.g. B.Tech in Computer Science" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-city">City</label>
+            <input class="form-input" type="text" id="reg-city" placeholder="e.g. Bangalore" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Password</label>
+            <div style="position:relative;">
+              <input class="form-input" type="password" id="reg-password" placeholder="Min. 8 characters" required
+                minlength="8" style="padding-right:2.5rem;" />
+              <button type="button" onclick="togglePasswordVisibility('reg-password', this)"
+                style="position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);background:none;color:var(--clr-text-muted);font-size:1rem;cursor:pointer;border:none;">👁</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-confirm">Confirm Password</label>
+            <input class="form-input" type="password" id="reg-confirm" placeholder="Repeat password" required />
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" type="submit" id="register-btn">
+            Create My Account
+          </button>
+        </form>
+
+        <p style="text-align:center; font-size:0.9rem; color:var(--clr-text-muted); margin-top:1.5rem;">
+          Already have an account?
+          <a class="auth-link" onclick="showPage('login')">Sign in →</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+     PAGE: JOBS
+══════════════════════════════════════════════════════════ -->
+  <div id="page-jobs" class="page">
+
+    <div class="page-header">
+      <div class="container">
+        <h1 class="display-2" style="margin-bottom:0.75rem;">Browse <span class="text-gradient">Opportunities</span>
+        </h1>
+        <p class="text-muted" style="margin-bottom:1.5rem;">Find your perfect entry-level role from thousands of
+          listings.</p>
+        <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+          <div class="search-bar" style="flex:1; min-width:250px; max-width:500px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              style="color:var(--clr-text-muted); flex-shrink:0;">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <input type="text" id="jobs-search" placeholder="Search jobs, companies, skills..."
+              oninput="debounceSearch()" />
+          </div>
+          <select class="form-select" id="filter-type" onchange="loadJobs()" style="width:auto; min-width:150px;">
+            <option value="">All Types</option>
+            <option value="Full-time">Full-time</option>
+            <option value="Part-time">Part-time</option>
+            <option value="Contract">Contract</option>
+            <option value="Remote">Remote</option>
+          </select>
+          <select class="form-select" id="filter-location" onchange="loadJobs()" style="width:auto; min-width:150px;">
+            <option value="">All Locations</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Pune">Pune</option>
+            <option value="Chennai">Chennai</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <section style="padding: 2rem 0 4rem;">
+      <div class="container">
+        <div class="jobs-layout">
+
+          <!-- Sidebar Filters -->
+          <aside class="filters-panel card" style="padding:1.5rem;">
+            <h3 style="font-family:var(--font-display); font-weight:700; margin-bottom:1.5rem; font-size:1rem;">Filters
+            </h3>
+
+            <div class="filter-section">
+              <div class="filter-title">Job Type</div>
+              <div class="filter-option"><input type="checkbox" id="f-ft" value="Full-time" onchange="loadJobs()"><label
+                  for="f-ft">Full-time <span class="filter-count">12</span></label></div>
+              <div class="filter-option"><input type="checkbox" id="f-pt" value="Part-time" onchange="loadJobs()"><label
+                  for="f-pt">Part-time <span class="filter-count">4</span></label></div>
+              <div class="filter-option"><input type="checkbox" id="f-co" value="Contract" onchange="loadJobs()"><label
+                  for="f-co">Contract <span class="filter-count">7</span></label></div>
+              <div class="filter-option"><input type="checkbox" id="f-rm" value="Remote" onchange="loadJobs()"><label
+                  for="f-rm">Remote <span class="filter-count">9</span></label></div>
+            </div>
+
+            <div class="filter-section">
+              <div class="filter-title">Category</div>
+              <div class="filter-option"><input type="checkbox" id="f-eng" value="Engineering"
+                  onchange="loadJobs()"><label for="f-eng">Engineering</label></div>
+              <div class="filter-option"><input type="checkbox" id="f-dev" value="Development"
+                  onchange="loadJobs()"><label for="f-dev">Development</label></div>
+              <div class="filter-option"><input type="checkbox" id="f-ana" value="Analytics"
+                  onchange="loadJobs()"><label for="f-ana">Analytics</label></div>
+              <div class="filter-option"><input type="checkbox" id="f-des" value="Design" onchange="loadJobs()"><label
+                  for="f-des">Design</label></div>
+              <div class="filter-option"><input type="checkbox" id="f-mkt" value="Marketing" onchange="loadJobs()"><label
+                  for="f-mkt">Marketing</label></div>
+              <div class="filter-option"><input type="checkbox" id="f-fin" value="Finance" onchange="loadJobs()"><label
+                  for="f-fin">Finance</label></div>
+            </div>
+
+            <button class="btn btn-ghost btn-full btn-sm" style="margin-top:1rem;" onclick="clearFilters()">Clear All
+              Filters</button>
+          </aside>
+
+          <!-- Jobs Grid -->
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem;">
+              <p id="jobs-count" class="text-muted" style="font-size:0.9rem;">Loading jobs...</p>
+              <select class="form-select" id="sort-jobs" onchange="loadJobs()" style="width:auto;">
+                <option value="newest">Newest First</option>
+                <option value="salary">Highest Salary</option>
+              </select>
+            </div>
+            <div class="grid-2" id="jobs-grid" style="gap:1.25rem;">
+              <div class="loading-overlay" style="grid-column:1/-1;">
+                <div class="spinner"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+     PAGE: JOB DETAIL (Modal-style overlay)
+══════════════════════════════════════════════════════════ -->
+  <div id="modal-job" class="modal-overlay">
+    <div class="modal" style="max-width:680px;">
+      <button class="modal-close" onclick="closeJobModal()">✕</button>
+      <div id="modal-job-content">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Apply Modal -->
+  <div id="modal-apply" class="modal-overlay">
+    <div class="modal">
+      <button class="modal-close" onclick="closeApplyModal()">✕</button>
+      <h2 class="heading-1" style="margin-bottom:0.5rem;">Apply for Job</h2>
+      <p class="text-muted" style="font-size:0.9rem; margin-bottom:1.5rem;" id="apply-job-title"></p>
+      <form id="apply-form" onsubmit="submitApplication(event)"
+        style="display:flex; flex-direction:column; gap:1.25rem;">
+        <div class="form-group">
+          <label class="form-label" for="apply-cgpa">CGPA / Percentage</label>
+          <input class="form-input" type="text" id="apply-cgpa" placeholder="e.g. 8.5 or 85%" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="apply-quals">Other Qualifications / Skills</label>
+          <textarea class="form-input" id="apply-quals" rows="3"
+            placeholder="List any certifications, internships, or skills relevant to this role..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="apply-resume">Resume (PDF/DOC)</label>
+          <input class="form-input" type="file" id="apply-resume" accept=".pdf,.doc,.docx" style="padding:0.5rem;" />
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" type="submit" id="apply-btn">Submit Application 🚀</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+     PAGE: MY APPLICATIONS
+══════════════════════════════════════════════════════════ -->
+  <div id="page-applications" class="page">
+    <div class="page-header">
+      <div class="container">
+        <h1 class="display-2" style="margin-bottom:0.5rem;">My <span class="text-gradient">Applications</span></h1>
+        <p class="text-muted">Track the status of every job you've applied to.</p>
+      </div>
+    </div>
+    <section style="padding:2rem 0 4rem;">
+      <div class="container">
+        <div class="tabs" style="max-width:400px; margin-bottom:2rem;">
+          <div class="tab active" onclick="filterApps('all', this)">All</div>
+          <div class="tab" onclick="filterApps('pending', this)">Pending</div>
+          <div class="tab" onclick="filterApps('accepted', this)">Accepted</div>
+          <div class="tab" onclick="filterApps('rejected', this)">Rejected</div>
+        </div>
+        <div id="applications-list" style="display:flex; flex-direction:column; gap:1rem;">
+          <div class="loading-overlay">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+     PAGE: PROFILE
+══════════════════════════════════════════════════════════ -->
+  <div id="page-profile" class="page">
+    <div class="page-header">
+      <div class="container">
+        <h1 class="display-2" style="margin-bottom:0.5rem;">My <span class="text-gradient">Profile</span></h1>
+        <p class="text-muted">Manage your account information.</p>
+      </div>
+    </div>
+    <section style="padding:2rem 0 4rem;">
+      <div class="container" style="max-width:680px;">
+        <div class="card" id="profile-card">
+          <div class="loading-overlay">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/freshhire-app-v2.js?v=20261127_5"></script>
+</body>
+
+</html>
